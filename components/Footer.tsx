@@ -6,7 +6,7 @@ export default function Footer() {
           © 2026 Sacrament Meeting Planner
         </p>
 
-        <p className="text-sm text-slate-500">Barrio Comayagüela</p>
+        <p className="text-sm text-slate-500">Comayagüela Ward</p>
       </div>
     </footer>
   );

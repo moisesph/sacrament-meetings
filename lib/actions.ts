@@ -1,8 +1,10 @@
 'use server';
+// sacrament-meetings/lib/actions.ts
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { auth } from "@/auth";
 import { isDemoMeetingDeletionEnabled } from "./meeting-delete-policy";
 import {
   MeetingDeletionDisabledError,
@@ -18,6 +20,17 @@ import {
   updateMeeting as updateMeetingInDatabase,
   deleteMeeting as deleteMeetingInDatabase,
 } from "./meetings-db";
+
+// Never trust the client: every mutation checks the session on the server.
+async function requireBishopric() {
+  const session = await auth();
+
+  if (!session?.user) {
+    redirect("/login");
+  }
+
+  return session;
+}
 
 const hymnSchema = z.object({
   number: z.number().int().positive(),
@@ -152,6 +165,8 @@ export async function createMeeting(
   _previousState: MeetingFormState,
   formData: FormData,
 ): Promise<MeetingFormState> {
+  await requireBishopric();
+
   const result = meetingFormSchema.safeParse(getRawFormData(formData));
 
   if (!result.success) {
@@ -174,6 +189,8 @@ export async function updateMeeting(
   _previousState: MeetingFormState,
   formData: FormData,
 ): Promise<MeetingFormState> {
+  await requireBishopric();
+
   if (!Number.isSafeInteger(id) || id <= 0) {
     throw new MeetingValidationError("id: Invalid meeting ID");
   }
@@ -202,6 +219,8 @@ export async function updateMeeting(
 }
 
 export async function deleteMeeting(id: number): Promise<boolean> {
+  await requireBishopric();
+
   if (!isDemoMeetingDeletionEnabled()) {
     throw new MeetingDeletionDisabledError();
   }

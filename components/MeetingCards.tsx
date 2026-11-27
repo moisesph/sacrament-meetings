@@ -1,3 +1,4 @@
+// sacrament-meetings/components/MeetingCards.tsx
 import Link from "next/link";
 import { deleteMeeting } from "@/lib/actions";
 import { isDemoMeetingDeletionEnabled } from "@/lib/meeting-delete-policy";
@@ -5,9 +6,10 @@ import type { SacramentMeeting } from "@/lib/types";
 
 interface MeetingCardProps {
   meeting: SacramentMeeting;
+  isAdmin?: boolean;
 }
 
-export default function MeetingCard({ meeting }: MeetingCardProps) {
+export default function MeetingCard({ meeting, isAdmin = false }: MeetingCardProps) {
   const deletionEnabled = isDemoMeetingDeletionEnabled();
   const formattedDate = new Intl.DateTimeFormat("en-US", {
     weekday: "long",
@@ -63,21 +65,32 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
             View Details
           </Link>
 
-          <form action={submitDeleteMeeting}>
-            <button
-              type="submit"
-              aria-label={`Delete meeting ${formattedDate} (ID ${meeting.id})`}
-              title={
-                deletionEnabled
-                  ? `Delete meeting ${formattedDate}`
-                  : "Deletion is disabled unless this server is configured for a disposable demo database"
-              }
-              disabled={!deletionEnabled}
-              className="inline-flex items-center justify-center rounded-sm border border-red-700 px-4 py-2.5 text-sm font-semibold text-red-800 transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Delete
-            </button>
-          </form>
+          {isAdmin && (
+            <>
+              <Link
+                href={`/meetings/${meeting.id}/edit`}
+                className="inline-flex items-center justify-center rounded-sm border border-[#006184] px-4 py-2.5 text-sm font-semibold text-[#006184] transition-colors hover:bg-[#006184]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006184]"
+              >
+                Edit
+              </Link>
+
+              <form action={submitDeleteMeeting}>
+                <button
+                  type="submit"
+                  aria-label={`Delete meeting ${formattedDate} (ID ${meeting.id})`}
+                  title={
+                    deletionEnabled
+                      ? `Delete meeting ${formattedDate}`
+                      : "Deletion is disabled unless this server is configured for a disposable demo database"
+                  }
+                  disabled={!deletionEnabled}
+                  className="inline-flex items-center justify-center rounded-sm border border-red-700 px-4 py-2.5 text-sm font-semibold text-red-800 transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Delete
+                </button>
+              </form>
+            </>
+          )}
         </div>
       </div>
     </article>

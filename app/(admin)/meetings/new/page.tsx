@@ -1,3 +1,4 @@
+// sacrament-meetings/app/(admin)/meetings/new/page.tsx
 import { createMeeting } from "../../../../lib/actions";
 import MeetingForm from "../../../../components/MeetingForm";
 import {
@@ -10,13 +11,13 @@ export default function CreateMeetingPage() {
     presiding: "",
     conducting: "",
     announcements: "[]",
-    openingHymn: '{"number":1,"title":"Opening Hymn"}',
+    openingHymn: "",
     openingPrayer: "",
     wardBusiness: "[]",
     stakeBusiness: "false",
-    sacramentHymn: '{"number":2,"title":"Sacrament Hymn"}',
+    sacramentHymn: "",
     speakers: "[]",
-    closingHymn: '{"number":3,"title":"Closing Hymn"}',
+    closingHymn: "",
     closingPrayer: "",
   };
 

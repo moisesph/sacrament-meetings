@@ -1,5 +1,9 @@
+// sacrament-meetings/app/(public)/meetings/page.tsx
+import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { Suspense } from "react";
+import { auth } from "@/auth";
 import MeetingCard from "../../../components/MeetingCards";
 import { MeetingSearch } from "../../../components/MeetingSearch";
 import { Pagination } from "../../../components/Pagination";
@@ -8,6 +12,26 @@ import {
   getMeetingsTotalPages,
 } from "../../../lib/meetings-db";
 import type { SacramentMeeting } from "../../../lib/types";
+
+const pageDescription =
+  "Browse upcoming and previous sacrament meeting programs for the Comayagüela Ward.";
+
+export const metadata: Metadata = {
+  title: "All Meetings",
+  description: pageDescription,
+  openGraph: {
+    type: "website",
+    siteName: "Sacrament Meeting Planner",
+    title: "All Meetings | Sacrament Meeting Planner",
+    description: pageDescription,
+    images: [
+      {
+        url: "/church.jpg",
+        alt: "Church meetinghouse surrounded by trees",
+      },
+    ],
+  },
+};
 
 interface MeetingsPageProps {
   searchParams?: Promise<{
@@ -20,6 +44,8 @@ export default async function MeetingsPage({
   searchParams,
 }: MeetingsPageProps) {
   const params = await searchParams;
+  const session = await auth();
+  const isAdmin = Boolean(session?.user);
 
   const query = params?.query ?? "";
   const requestedPage = Number(params?.page ?? "1");
@@ -76,7 +102,7 @@ export default async function MeetingsPage({
 
         <div className="border-t-4 border-[color:var(--color-primary)] px-6 py-5">
           <p className="text-sm font-semibold uppercase tracking-wider text-[color:var(--color-primary)]">
-            Barrio Comayagüela
+            Comayagüela Ward
           </p>
 
           <h2 className="mt-1 text-xl font-semibold">
@@ -120,10 +146,21 @@ export default async function MeetingsPage({
         </Suspense>
       </div>
 
+      {isAdmin && (
+        <div className="mt-4 flex justify-end">
+          <Link
+            href="/meetings/new"
+            className="inline-flex items-center justify-center rounded-sm bg-[#006184] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#004f6d]"
+          >
+            + Create meeting
+          </Link>
+        </div>
+      )}
+
       {meetings.length > 0 ? (
         <div className="mt-6 grid gap-6">
           {meetings.map((meeting) => (
-            <MeetingCard key={meeting.id} meeting={meeting} />
+            <MeetingCard key={meeting.id} meeting={meeting} isAdmin={isAdmin} />
           ))}
         </div>
       ) : (
